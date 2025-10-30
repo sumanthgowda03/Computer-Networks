@@ -1,0 +1,31 @@
+package java1;
+
+import java.math.BigInteger;
+import java.util.Scanner;
+public class RSA {
+    public static void main(String[] args) {
+    	Scanner sc = new Scanner(System.in);
+        BigInteger p = BigInteger.probablePrime(8, new java.util.Random());
+        BigInteger q = BigInteger.probablePrime(8, new java.util.Random());
+        BigInteger n = p.multiply(q);
+        BigInteger phi = (p.subtract(BigInteger.ONE)).multiply(q.subtract(BigInteger.ONE));
+        BigInteger e = new BigInteger("3");
+        while (!phi.gcd(e).equals(BigInteger.ONE))
+            e = e.add(BigInteger.TWO);
+        BigInteger d = e.modInverse(phi);
+
+        System.out.println("Public: " + e + "," + n);
+        System.out.println("Private: " + d + "," + n);
+        System.out.println("Enter the msg:");
+        String text = sc.nextLine();
+        System.out.println("\nOriginal text: " + text);
+
+        System.out.println("\nEncrypting each character:");
+        for (char ch : text.toCharArray()) {
+            BigInteger msg = BigInteger.valueOf((int) ch);
+            BigInteger cipher = msg.modPow(e, n);
+            BigInteger plain = cipher.modPow(d, n);
+            System.out.println(ch + " -> Cipher: " + cipher + " -> Decrypted: " + (char) plain.intValue());
+        }
+    }
+}

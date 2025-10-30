@@ -1,0 +1,84 @@
+package java1;
+import java.util.Scanner;
+
+public class BellmanFord {
+    private int[] D;                     // Distance array
+    private int numVertices;             // Number of vertices
+    public static final int MAX_VALUE = 999;  // Infinity equivalent
+
+    // Constructor
+    public BellmanFord(int numVertices) {
+        this.numVertices = numVertices;
+        D = new int[numVertices + 1];
+    }
+
+    // Bellman-Ford Algorithm Implementation
+    public void evaluate(int source, int[][] A) {
+        // Step 1: Initialize distances
+        for (int i = 1; i <= numVertices; i++) {
+            D[i] = MAX_VALUE;
+        }
+        D[source] = 0;
+
+        // Step 2: Relax edges (numVertices - 1) times
+        for (int i = 1; i <= numVertices - 1; i++) {
+            for (int u = 1; u <= numVertices; u++) {
+                for (int v = 1; v <= numVertices; v++) {
+                    if (A[u][v] != MAX_VALUE && D[u] != MAX_VALUE) {
+                        if (D[v] > D[u] + A[u][v]) {
+                            D[v] = D[u] + A[u][v];
+                        }
+                    }
+                }
+            }
+        }
+
+        // Step 3: Check for negative weight cycles
+        for (int u = 1; u <= numVertices; u++) {
+            for (int v = 1; v <= numVertices; v++) {
+                if (A[u][v] != MAX_VALUE && D[u] != MAX_VALUE) {
+                    if (D[v] > D[u] + A[u][v]) {
+                        System.out.println("\n⚠ The Graph contains a Negative Weight Cycle!");
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Step 4: Print shortest distances
+        System.out.println("\nShortest Distances from Source Vertex " + source + ":");
+        for (int i = 1; i <= numVertices; i++) {
+            System.out.println("→ Distance to vertex " + i + " = " + D[i]);
+        }
+    }
+
+    // Main Method
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter the number of vertices: ");
+        int numVertices = sc.nextInt();
+
+        int[][] A = new int[numVertices + 1][numVertices + 1];
+        System.out.println("Enter the adjacency matrix (0 for no edge):");
+
+        for (int i = 1; i <= numVertices; i++) {
+            for (int j = 1; j <= numVertices; j++) {
+                A[i][j] = sc.nextInt();
+                if (i == j) {
+                    A[i][j] = 0;
+                } else if (A[i][j] == 0) {
+                    A[i][j] = MAX_VALUE;
+                }
+            }
+        }
+
+        System.out.print("Enter the source vertex: ");
+        int source = sc.nextInt();
+
+        BellmanFord bf = new BellmanFord(numVertices);
+        bf.evaluate(source, A);
+
+        sc.close();
+    }
+}

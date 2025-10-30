@@ -1,0 +1,28 @@
+package java1;
+import java.net.*;
+
+public class TCPServer {
+    public static void main(String[] args) throws Exception {
+        // Create a socket to listen at port 3000 (must match the sender)
+        DatagramSocket ds = new DatagramSocket(3000);
+        byte[] buf = new byte[1024];
+
+        System.out.println("UDP Server is running and waiting for messages...");
+
+        while (true) {
+            // Prepare a DatagramPacket to receive data
+            DatagramPacket dp = new DatagramPacket(buf, buf.length);
+
+            // Wait to receive data
+            ds.receive(dp);
+
+            // Extract message and sender info
+            String msg = new String(dp.getData(), 0, dp.getLength());
+            InetAddress senderIP = dp.getAddress();
+            int senderPort = dp.getPort();
+
+            // Display the received message
+            System.out.println("Received from " + senderIP + ":" + senderPort + " -> " + msg);
+        }
+    }
+}

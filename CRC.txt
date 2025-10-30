@@ -1,0 +1,87 @@
+package java1;
+//Program for Error Detecting Code using CRC-CCITT (16-bit)
+import java.util.Scanner;
+
+public class CRC {
+
+ public static void main(String[] args) {
+     Scanner sc = new Scanner(System.in);
+
+     // Input Data Stream
+     System.out.print("Enter message bits: ");
+     String message = sc.nextLine();
+
+     System.out.print("Enter generator bits: ");
+     String generator = sc.nextLine();
+
+     int[] data = new int[message.length() + generator.length() - 1];
+     int[] divisor = new int[generator.length()];
+
+     // Copy message bits into data[]
+     for (int i = 0; i < message.length(); i++)
+         data[i] = Character.getNumericValue(message.charAt(i));
+
+     // Copy generator bits into divisor[]
+     for (int i = 0; i < generator.length(); i++)
+         divisor[i] = Character.getNumericValue(generator.charAt(i));
+
+     // Perform CRC division
+     for (int i = 0; i < message.length(); i++) {
+         if (data[i] == 1) {
+             for (int j = 0; j < divisor.length; j++) {
+                 data[i + j] ^= divisor[j]; // XOR operation
+             }
+         }
+     }
+
+     // Display CRC (checksum)
+     System.out.print("\nThe checksum code is: ");
+     for (int i = 0; i < message.length(); i++)
+         data[i] = Character.getNumericValue(message.charAt(i));
+
+     for (int i = 0; i < data.length; i++)
+         System.out.print(data[i]);
+     System.out.println();
+
+     // Receiver Side - Checking validity
+     System.out.print("\nEnter received checksum code: ");
+     String received = sc.nextLine();
+
+     System.out.print("Enter generator bits again: ");
+     generator = sc.nextLine();
+
+     int[] recvData = new int[received.length()];
+     int[] recvDivisor = new int[generator.length()];
+
+     for (int i = 0; i < received.length(); i++)
+         recvData[i] = Character.getNumericValue(received.charAt(i));
+
+     for (int i = 0; i < generator.length(); i++)
+         recvDivisor[i] = Character.getNumericValue(generator.charAt(i));
+
+     // Perform division again on received data
+     for (int i = 0; i < received.length() - generator.length() + 1; i++) {
+         if (recvData[i] == 1) {
+             for (int j = 0; j < recvDivisor.length; j++) {
+                 recvData[i + j] ^= recvDivisor[j];
+             }
+         }
+     }
+
+     // Check if remainder is all zeros
+     boolean valid = true;
+     for (int bit : recvData) {
+         if (bit == 1) {
+             valid = false;
+             break;
+         }
+     }
+
+     if (valid)
+         System.out.println("✅ Data stream is valid (No error detected)");
+     else
+         System.out.println("❌ Data stream is invalid (Error detected)");
+
+     sc.close();
+ }
+}
